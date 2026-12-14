@@ -67,39 +67,97 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
         ],
       ),
       body: _buildBody(),
-     floatingActionButton: FloatingActionButton(
-  backgroundColor: primaryBlue,
-  foregroundColor: Colors.white,
-  onPressed: () async {
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: primaryBlue,
+        foregroundColor: Colors.white,
+        onPressed: () async {
+          final result = await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const AddProductScreen(),
+            ),
+          );
+
+          if (result == true) {
+            _loadProducts();
+          }
+        },
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+
+  // Fungsi untuk mengedit produk
+  Future<void> _editProduct(Product product) async {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => const AddProductScreen(),
+        builder: (_) => AddProductScreen(product: product),
       ),
     );
 
     if (result == true) {
       _loadProducts();
     }
-  },
-  
-  child: const Icon(Icons.add),
-),
+  }
+
+  // Fungsi untuk menghapus produk
+  Future<void> _deleteProduct(Product product) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: cardColor,
+        title: const Text(
+          'Hapus Produk?',
+          style: TextStyle(color: textWhite),
+        ),
+        content: Text(
+          'Apakah kamu yakin ingin menghapus "${product.name}"?',
+          style: const TextStyle(color: mutedText),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(
+              'Hapus',
+              style: TextStyle(color: Colors.redAccent),
+            ),
+          ),
+        ],
+      ),
     );
+
+    if (confirm != true) return;
+
+    try {
+      await _productService.deleteProduct(product.id!);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Produk berhasil dihapus.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      await _loadProducts();
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Gagal menghapus produk.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
-Future<void> _editProduct(Product product) async {
-  final result = await Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => AddProductScreen(product: product),
-    ),
-  );
-
-  if (result == true) {
-    _loadProducts();
-  }
-}
   Widget _buildBody() {
     if (_isLoading) {
       return const Center(
@@ -176,14 +234,27 @@ Future<void> _editProduct(Product product) async {
                 style: const TextStyle(color: mutedText),
               ),
               isThreeLine: true,
-              trailing: IconButton(
-                icon: const Icon(
-                 Icons.edit_outlined,
-                 color: primaryBlue,
-               ),
-               tooltip: 'Edit Produk',
-               onPressed: () => _editProduct(product),
-              ),  
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      color: primaryBlue,
+                    ),
+                    tooltip: 'Edit Produk',
+                    onPressed: () => _editProduct(product),
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.redAccent,
+                    ),
+                    tooltip: 'Hapus Produk',
+                    onPressed: () => _deleteProduct(product),
+                  ),
+                ],
+              ),
             ),
           );
         },
