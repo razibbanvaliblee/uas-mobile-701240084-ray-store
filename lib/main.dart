@@ -3,7 +3,8 @@ import 'providers/auth_provider.dart';
 import 'screens/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'screens/admin_dashboard_screen.dart';
-
+import 'models/product.dart';
+import 'services/product_service.dart';
 void main() {
   runApp(const RayStoreApp());
 }
@@ -76,47 +77,6 @@ class AuthGate extends StatelessWidget {
 }
 
 
-class GameProduct {
-  final String name;
-  final String category;
-  final String image;
-  final String description;
-
-  const GameProduct({
-    required this.name,
-    required this.category,
-    required this.image,
-    required this.description,
-  });
-}
-
-const List<GameProduct> products = [
-  GameProduct(
-    name: 'Diamond Mobile Legends',
-    category: 'Top-Up Game',
-    image: 'assets/images/mobile_legends.jpg',
-    description: 'Top up Diamond Mobile Legends',
-  ),
-  GameProduct(
-    name: 'Diamond Free Fire',
-    category: 'Top-Up Game',
-    image: 'assets/images/free_fire.jpg',
-    description: 'Top up Diamond Free Fire',
-  ),
-  GameProduct(
-    name: 'UC PUBG Mobile',
-    category: 'Top-Up Game',
-    image: 'assets/images/pubg_mobile.jpg',
-    description: 'Top up UC PUBG Mobile',
-  ),
-  GameProduct(
-    name: 'Akun Clash of Clans',
-    category: 'Jual Beli Akun',
-    image: 'assets/images/clash_of_clans.jpg',
-    description: 'Temukan akun Clash of Clans',
-  ),
-];
-
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -187,13 +147,26 @@ class _MainScreenState extends State<MainScreen> {
 // HALAMAN BERANDA
 // ========================
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final VoidCallback onOpenCatalog;
 
   const HomeScreen({
     super.key,
     required this.onOpenCatalog,
   });
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Future<List<Product>> _productsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _productsFuture = ProductService().getProducts();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -375,29 +348,77 @@ class HomeScreen extends StatelessWidget {
               child: SectionHeader(
                 title: 'Produk Populer',
                 action: 'Lihat Semua',
-                onPressed: onOpenCatalog,
+               onPressed: widget.onOpenCatalog,
               ),
             ),
           ),
 
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 25),
-            sliver: SliverGrid(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  return ProductCard(product: products[index]);
-                },
-                childCount: products.length,
-              ),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.78,
-              ),
+         
+SliverToBoxAdapter(
+  child: FutureBuilder<List<Product>>(
+    future: _productsFuture,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Padding(
+          padding: EdgeInsets.all(30),
+          child: Center(
+            child: CircularProgressIndicator(
+              color: primaryBlue,
             ),
           ),
+        );
+      }
+
+      if (snapshot.hasError) {
+        return const Padding(
+          padding: EdgeInsets.all(20),
+          child: Center(
+            child: Text(
+              'Gagal memuat produk.',
+              style: TextStyle(color: mutedText),
+            ),
+          ),
+        );
+      }
+
+      final productList = snapshot.data ?? [];
+
+      if (productList.isEmpty) {
+        return const Padding(
+          padding: EdgeInsets.all(20),
+          child: Center(
+            child: Text(
+              'Belum ada produk tersedia.',
+              style: TextStyle(color: mutedText),
+            ),
+          ),
+        );
+      }
+
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 25),
+        child: GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: productList.length,
+          gridDelegate:
+              const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 0.78,
+          ),
+          itemBuilder: (context, index) {
+            return ProductCard(
+              product: productList[index],
+            );
+          },
+        ),
+      );
+    },
+  ),
+),
+
         ],
       ),
     );
@@ -520,7 +541,7 @@ class CategoryCard extends StatelessWidget {
 // ========================
 
 class ProductCard extends StatelessWidget {
-  final GameProduct product;
+  final Product product;
 
   const ProductCard({
     super.key,
@@ -636,17 +657,23 @@ class CatalogScreen extends StatefulWidget {
   State<CatalogScreen> createState() => _CatalogScreenState();
 }
 
+
 class _CatalogScreenState extends State<CatalogScreen> {
   String searchQuery = '';
+  late Future<List<Product>> _productsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProducts();
+  }
+
+  void _loadProducts() {
+    _productsFuture = ProductService().getProducts();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final filteredProducts = products.where((product) {
-      return product.name.toLowerCase().contains(
-            searchQuery.toLowerCase(),
-          );
-    }).toList();
-
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
@@ -671,7 +698,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ),
             const SizedBox(height: 20),
 
-            // Kolom pencarian
             TextField(
               onChanged: (value) {
                 setState(() {
@@ -692,39 +718,86 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
             const SizedBox(height: 20),
 
-            Text(
-              '${filteredProducts.length} Produk tersedia',
-              style: const TextStyle(
-                color: mutedText,
-                fontSize: 12,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
             Expanded(
-              child: filteredProducts.isEmpty
-                  ? const Center(
+              child: FutureBuilder<List<Product>>(
+                future: _productsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: primaryBlue,
+                      ),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    return const Center(
+                      child: Text(
+                        'Gagal memuat produk.',
+                        style: TextStyle(color: mutedText),
+                      ),
+                    );
+                  }
+
+                  final allProducts = snapshot.data ?? [];
+
+                  final filteredProducts = allProducts.where((product) {
+                    return product.name.toLowerCase().contains(
+                          searchQuery.toLowerCase(),
+                        );
+                  }).toList();
+
+                  if (allProducts.isEmpty) {
+                    return const Center(
+                      child: Text(
+                        'Belum ada produk tersedia.',
+                        style: TextStyle(color: mutedText),
+                      ),
+                    );
+                  }
+
+                  if (filteredProducts.isEmpty) {
+                    return const Center(
                       child: Text(
                         'Produk tidak ditemukan.',
                         style: TextStyle(color: mutedText),
                       ),
-                    )
-                  : GridView.builder(
-                      itemCount: filteredProducts.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        childAspectRatio: 0.78,
+                    );
+                  }
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${filteredProducts.length} Produk tersedia',
+                        style: const TextStyle(
+                          color: mutedText,
+                          fontSize: 12,
+                        ),
                       ),
-                      itemBuilder: (context, index) {
-                        return ProductCard(
-                          product: filteredProducts[index],
-                        );
-                      },
-                    ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: GridView.builder(
+                          itemCount: filteredProducts.length,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            childAspectRatio: 0.78,
+                          ),
+                          itemBuilder: (context, index) {
+                            return ProductCard(
+                              product: filteredProducts[index],
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ],
         ),
@@ -741,7 +814,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 // ========================
 
 class ProductDetailScreen extends StatelessWidget {
-  final GameProduct product;
+  final Product product;
 
   const ProductDetailScreen({
     super.key,
@@ -813,16 +886,46 @@ class ProductDetailScreen extends StatelessWidget {
                   const SizedBox(height: 16),
 
                   // Nama produk
-                  Text(
-                    product.name,
-                    style: const TextStyle(
-                      color: textWhite,
-                      fontSize: 23,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
+                Text(
+                  product.name,
+  style: const TextStyle(
+    color: textWhite,
+    fontSize: 23,
+    fontWeight: FontWeight.w900,
+  ),
+),
 
-                  const SizedBox(height: 20),
+const SizedBox(height: 12),
+
+Container(
+  padding: const EdgeInsets.all(14),
+  decoration: BoxDecoration(
+    color: cardColor,
+    borderRadius: BorderRadius.circular(12),
+  ),
+  child: Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      const Text(
+        'Harga Produk',
+        style: TextStyle(
+          color: mutedText,
+          fontSize: 14,
+        ),
+      ),
+      Text(
+        'Rp ${product.price.toString()}',
+        style: const TextStyle(
+          color: primaryBlue,
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ],
+  ),
+),
+
+const SizedBox(height: 20),
 
                   // Informasi produk
                   const Text(
