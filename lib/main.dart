@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 import 'screens/admin_dashboard_screen.dart';
 import 'models/product.dart';
 import 'services/product_service.dart';
+import 'providers/cart_provider.dart';
+import 'screens/cart_screen.dart';
+
+
 void main() {
   runApp(const RayStoreApp());
 }
@@ -16,13 +20,21 @@ const Color textWhite = Color(0xFFF5F7FF);
 const Color mutedText = Color(0xFF9AA9C2);
 
 
+
 class RayStoreApp extends StatelessWidget {
   const RayStoreApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => AuthProvider(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => CartProvider(),
+        ),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'RAY STORE',
@@ -41,6 +53,7 @@ class RayStoreApp extends StatelessWidget {
     );
   }
 }
+
 
 
 class AuthGate extends StatelessWidget {
@@ -77,6 +90,7 @@ class AuthGate extends StatelessWidget {
 }
 
 
+
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -98,6 +112,7 @@ class _MainScreenState extends State<MainScreen> {
     final pages = [
       HomeScreen(onOpenCatalog: openCatalog),
       const CatalogScreen(),
+      const CartScreen(),
       const SimplePage(title: 'Riwayat Transaksi'),
       const SimplePage(title: 'Profil Saya'),
     ];
@@ -128,6 +143,11 @@ class _MainScreenState extends State<MainScreen> {
             label: 'Katalog',
           ),
           NavigationDestination(
+            icon: Icon(Icons.shopping_cart_outlined),
+            selectedIcon: Icon(Icons.shopping_cart),
+            label: 'Keranjang',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.receipt_long_outlined),
             selectedIcon: Icon(Icons.receipt_long),
             label: 'Riwayat',
@@ -142,6 +162,7 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 }
+
 
 // ========================
 // HALAMAN BERANDA
@@ -981,14 +1002,16 @@ const SizedBox(height: 20),
                     height: 52,
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Fitur keranjang akan dibuat pada tahap berikutnya.',
-                            ),
-                          ),
-                        );
-                      },
+                         context.read<CartProvider>().addToCart(product);
+
+                           ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                          content: Text(
+        '${product.name} berhasil ditambahkan ke keranjang.',
+      ),
+    ),
+  );
+},
                       icon: const Icon(Icons.shopping_cart_outlined),
                       label: const Text(
                         'Tambah ke Keranjang',
