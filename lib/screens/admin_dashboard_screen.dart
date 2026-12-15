@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import 'admin_transaction_screen.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});
@@ -100,7 +101,14 @@ class AdminDashboardScreen extends StatelessWidget {
               icon: Icons.receipt_long_outlined,
               title: 'Kelola Transaksi',
               description: 'Lihat dan kelola pesanan pengguna.',
-              onTap: () {},
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const AdminTransactionScreen(),
+                  ),
+                );
+              },
             ),
 
             const SizedBox(height: 15),

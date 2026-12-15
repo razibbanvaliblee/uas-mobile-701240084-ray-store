@@ -78,4 +78,39 @@ class TransactionService {
       whereArgs: [transactionId],
     );
   }
+
+  // Mengambil seluruh transaksi beserta informasi pengguna.
+  Future<List<Map<String, dynamic>>> getAllTransactions() async {
+    final db = await _database.database;
+
+    return await db.rawQuery('''
+      SELECT
+        transactions.id,
+        transactions.user_id,
+        transactions.total,
+        transactions.status,
+        transactions.created_at,
+        users.name AS user_name,
+        users.email AS user_email
+      FROM transactions
+      INNER JOIN users
+        ON transactions.user_id = users.id
+      ORDER BY transactions.created_at DESC
+    ''');
+  }
+
+  // Memperbarui status transaksi.
+  Future<void> updateTransactionStatus({
+    required int transactionId,
+    required String status,
+  }) async {
+    final db = await _database.database;
+
+    await db.update(
+      'transactions',
+      {'status': status},
+      where: 'id = ?',
+      whereArgs: [transactionId],
+    );
+  }
 }
