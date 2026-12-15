@@ -1,10 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../main.dart';
 import '../providers/cart_provider.dart';
 import 'checkout_screen.dart';
+import '../widgets/product_image.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -70,26 +69,13 @@ class CartScreen extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.asset(
-                                product.image,
-                                width: 75,
-                                height: 75,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Container(
-                                    width: 75,
-                                    height: 75,
-                                    color: bgColor,
-                                    child: const Icon(
-                                      Icons.image_not_supported_outlined,
-                                      color: mutedText,
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
+                            ProductImage(
+  image: product.image,
+  width: 75,
+  height: 75,
+  fit: BoxFit.cover,
+  borderRadius: BorderRadius.circular(10),
+),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(

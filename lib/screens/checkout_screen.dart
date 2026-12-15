@@ -1,7 +1,6 @@
-
+import '../widgets/product_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../main.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
@@ -260,27 +259,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ),
                           child: Row(
                             children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(9),
-                                child: Image.asset(
-                                  item.product.image,
-                                  width: 65,
-                                  height: 65,
-                                  fit: BoxFit.cover,
-                                  errorBuilder:
-                                      (context, error, stackTrace) {
-                                    return Container(
-                                      width: 65,
-                                      height: 65,
-                                      color: bgColor,
-                                      child: const Icon(
-                                        Icons.image_not_supported_outlined,
-                                        color: mutedText,
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
+                              ProductImage(
+  image: item.product.image,
+  width: 65,
+  height: 65,
+  fit: BoxFit.cover,
+  borderRadius: BorderRadius.circular(9),
+),
 
                               const SizedBox(width: 12),
 

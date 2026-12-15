@@ -8,7 +8,7 @@ import 'services/product_service.dart';
 import 'providers/cart_provider.dart';
 import 'screens/cart_screen.dart';
 import 'screens/transaction_history_screen.dart';
-
+import 'widgets/product_image.dart';
 
 
 void main() {
@@ -601,19 +601,10 @@ class ProductCard extends StatelessWidget {
               Expanded(
                 child: SizedBox(
                   width: double.infinity,
-                  child: Image.asset(
-                    product.image,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Center(
-                        child: Icon(
-                          Icons.image_not_supported_outlined,
-                          size: 45,
-                          color: mutedText,
-                        ),
-                      );
-                    },
-                  ),
+                  child: ProductImage(
+  image: product.image,
+  fit: BoxFit.cover,
+),
                 ),
               ),
               Padding(
@@ -864,22 +855,13 @@ class ProductDetailScreen extends StatelessWidget {
           children: [
             // Gambar produk
             SizedBox(
-              width: double.infinity,
-              height: 250,
-              child: Image.asset(
-                product.image,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Center(
-                    child: Icon(
-                      Icons.image_not_supported_outlined,
-                      size: 60,
-                      color: mutedText,
-                    ),
-                  );
-                },
-              ),
-            ),
+  width: double.infinity,
+  height: 250,
+  child: ProductImage(
+    image: product.image,
+    fit: BoxFit.cover,
+  ),
+),
 
             Padding(
               padding: const EdgeInsets.all(20),
