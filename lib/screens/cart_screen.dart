@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../main.dart';
 import '../providers/cart_provider.dart';
+import 'checkout_screen.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -192,14 +193,13 @@ class CartScreen extends StatelessWidget {
                         height: 52,
                         child: ElevatedButton(
                           onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Fitur checkout akan dibuat berikutnya.',
-                                ),
-                              ),
-                            );
-                          },
+                           Navigator.push(
+                          context,
+                        MaterialPageRoute(
+                           builder: (context) => const CheckoutScreen(),
+                           ),
+                        );
+                  },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: primaryBlue,
                             foregroundColor: Colors.white,
