@@ -4,6 +4,7 @@ import '../main.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import 'admin_transaction_screen.dart';
+import 'admin_user_screen.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});
@@ -117,7 +118,14 @@ class AdminDashboardScreen extends StatelessWidget {
               icon: Icons.people_outline,
               title: 'Data Pengguna',
               description: 'Lihat daftar pengguna terdaftar.',
-              onTap: () {},
+             onTap: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const AdminUserScreen(),
+    ),
+  );
+},
             ),
           ],
         ),

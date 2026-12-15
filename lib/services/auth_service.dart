@@ -31,9 +31,7 @@ class AuthService {
     );
 
     final passwordBytes = utf8.encode(password);
-    final block = <int>[
-      0, 0, 0, 1,
-    ];
+    final block = [0, 0, 0, 1];
 
     var u = hmac.convert([
       ...passwordBytes,
@@ -145,10 +143,40 @@ class AuthService {
       whereArgs: [email.trim().toLowerCase()],
     );
   }
+
+  // Mengatur akun menjadi Admin.
   Future<void> promoteToAdmin() async {
-  await updateUserRole(
-    email: 'razib2411@gmail.com',
-    role: 'admin',
-  );
- }
+    await updateUserRole(
+      email: 'razib2411@gmail.com',
+      role: 'admin',
+    );
+  }
+
+  // Mengambil seluruh data pengguna.
+  Future<List<Map<String, dynamic>>> getAllUsers() async {
+    final db = await _database.database;
+
+    return await db.query(
+      'users',
+      columns: [
+        'id',
+        'name',
+        'email',
+        'role',
+        'created_at',
+      ],
+      orderBy: 'created_at DESC',
+    );
+  }
+
+  // Menghapus akun pengguna berdasarkan ID.
+  Future<void> deleteUser(int userId) async {
+    final db = await _database.database;
+
+    await db.delete(
+      'users',
+      where: 'id = ?',
+      whereArgs: [userId],
+    );
+  }
 }
