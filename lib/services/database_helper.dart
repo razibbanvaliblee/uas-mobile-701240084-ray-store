@@ -25,15 +25,16 @@ class DatabaseHelper {
 
     return await openDatabase(
       pathName,
-      version: 1,
+      version: 2,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: _createDB,
+      onUpgrade: _upgradeDB,
     );
   }
 
-  // Membuat seluruh tabel database.
+  // Membuat seluruh tabel database baru.
   Future<void> _createDB(Database db, int version) async {
     // Tabel akun pengguna dan admin.
     await db.execute('''
@@ -59,6 +60,18 @@ class DatabaseHelper {
         image TEXT NOT NULL,
         price INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL
+      )
+    ''');
+
+    // Tabel penyimpanan banyak foto produk.
+    await db.execute('''
+      CREATE TABLE product_images (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        product_id INTEGER NOT NULL,
+        image_path TEXT NOT NULL,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY (product_id) REFERENCES products (id)
+          ON DELETE CASCADE
       )
     ''');
 
@@ -97,5 +110,38 @@ class DatabaseHelper {
       CREATE INDEX idx_transactions_user
       ON transactions (user_id)
     ''');
+  }
+
+  // Memperbarui struktur database dari versi sebelumnya.
+  Future<void> _upgradeDB(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      // Membuat tabel penyimpanan banyak foto produk.
+      await db.execute('''
+        CREATE TABLE product_images (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          product_id INTEGER NOT NULL,
+          image_path TEXT NOT NULL,
+          sort_order INTEGER NOT NULL DEFAULT 0,
+          FOREIGN KEY (product_id) REFERENCES products (id)
+            ON DELETE CASCADE
+        )
+      ''');
+
+      // Memindahkan foto produk lama ke tabel baru.
+      await db.execute('''
+        INSERT INTO product_images (
+          product_id,
+          image_path,
+          sort_order
+        )
+        SELECT id, image, 0
+        FROM products
+        WHERE image IS NOT NULL AND image != ''
+      ''');
+    }
   }
 }

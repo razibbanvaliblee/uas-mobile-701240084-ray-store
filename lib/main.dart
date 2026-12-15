@@ -9,7 +9,7 @@ import 'providers/cart_provider.dart';
 import 'screens/cart_screen.dart';
 import 'screens/transaction_history_screen.dart';
 import 'widgets/product_image.dart';
-
+import 'widgets/product_gallery.dart';
 
 void main() {
   runApp(const RayStoreApp());
@@ -827,6 +827,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 // HALAMAN DETAIL PRODUK
 // ========================
 
+
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
 
@@ -853,15 +854,8 @@ class ProductDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Gambar produk
-            SizedBox(
-  width: double.infinity,
-  height: 250,
-  child: ProductImage(
-    image: product.image,
-    fit: BoxFit.cover,
-  ),
-),
+            // Galeri foto produk
+            ProductGallery(product: product),
 
             Padding(
               padding: const EdgeInsets.all(20),
@@ -891,46 +885,47 @@ class ProductDetailScreen extends StatelessWidget {
                   const SizedBox(height: 16),
 
                   // Nama produk
-                Text(
-                  product.name,
-  style: const TextStyle(
-    color: textWhite,
-    fontSize: 23,
-    fontWeight: FontWeight.w900,
-  ),
-),
+                  Text(
+                    product.name,
+                    style: const TextStyle(
+                      color: textWhite,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
 
-const SizedBox(height: 12),
+                  const SizedBox(height: 12),
 
-Container(
-  padding: const EdgeInsets.all(14),
-  decoration: BoxDecoration(
-    color: cardColor,
-    borderRadius: BorderRadius.circular(12),
-  ),
-  child: Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      const Text(
-        'Harga Produk',
-        style: TextStyle(
-          color: mutedText,
-          fontSize: 14,
-        ),
-      ),
-      Text(
-        'Rp ${product.price.toString()}',
-        style: const TextStyle(
-          color: primaryBlue,
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    ],
-  ),
-),
+                  // Harga produk
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: cardColor,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Harga Produk',
+                          style: TextStyle(
+                            color: mutedText,
+                            fontSize: 14,
+                          ),
+                        ),
+                        Text(
+                          'Rp ${product.price.toString()}',
+                          style: const TextStyle(
+                            color: primaryBlue,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
 
-const SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
                   // Informasi produk
                   const Text(
@@ -955,7 +950,7 @@ const SizedBox(height: 20),
 
                   const SizedBox(height: 25),
 
-                  // Keunggulan
+                  // Informasi pemesanan
                   const Text(
                     'Informasi Pemesanan',
                     style: TextStyle(
@@ -986,17 +981,19 @@ const SizedBox(height: 20),
                     height: 52,
                     child: ElevatedButton.icon(
                       onPressed: () {
-                         context.read<CartProvider>().addToCart(product);
+                        context.read<CartProvider>().addToCart(product);
 
-                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                          content: Text(
-        '${product.name} berhasil ditambahkan ke keranjang.',
-      ),
-    ),
-  );
-},
-                      icon: const Icon(Icons.shopping_cart_outlined),
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              '${product.name} berhasil ditambahkan ke keranjang.',
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(
+                        Icons.shopping_cart_outlined,
+                      ),
                       label: const Text(
                         'Tambah ke Keranjang',
                         style: TextStyle(

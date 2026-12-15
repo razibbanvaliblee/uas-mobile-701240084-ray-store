@@ -31,9 +31,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
 
-  String? _imagePath;
+  static const int _maxImages = 5;
+
+  final List<String> _imagePaths = [];
+
   bool _isSaving = false;
   bool _isPickingImage = false;
+  bool _isLoadingImages = false;
 
   @override
   void initState() {
@@ -45,21 +49,75 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _nameController.text = product.name;
       _categoryController.text = product.category;
       _descriptionController.text = product.description;
-      _imagePath = product.image;
       _priceController.text = product.price.toString();
+
+      _loadExistingImages(product);
     }
   }
 
-  Future<void> _pickImage() async {
+  // Memuat foto produk ketika mengedit.
+  Future<void> _loadExistingImages(Product product) async {
+    setState(() => _isLoadingImages = true);
+
+    try {
+      List<String> images;
+
+      if (product.id != null) {
+        images = await _productService.getProductImages(product.id!);
+      } else {
+        images = [];
+      }
+
+      // Produk lama mungkin belum memiliki data di tabel foto.
+      if (images.isEmpty && product.image.isNotEmpty) {
+        images = [product.image];
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _imagePaths.addAll(images.take(_maxImages));
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Gagal memuat foto produk.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoadingImages = false);
+      }
+    }
+  }
+
+  // Memilih beberapa foto sekaligus dari galeri.
+  Future<void> _pickImages() async {
+    if (_imagePaths.length >= _maxImages) {
+      _showMessage('Maksimal 5 foto untuk setiap produk.');
+      return;
+    }
+
     try {
       setState(() => _isPickingImage = true);
 
-      final XFile? selectedImage = await _picker.pickImage(
-        source: ImageSource.gallery,
+      final selectedImages = await _picker.pickMultiImage(
         imageQuality: 85,
       );
 
-      if (selectedImage == null) return;
+      if (selectedImages.isEmpty) return;
+
+      final remainingSlots = _maxImages - _imagePaths.length;
+
+      if (selectedImages.length > remainingSlots) {
+        _showMessage(
+          'Hanya $remainingSlots foto yang dapat ditambahkan.',
+        );
+      }
+
+      final imagesToSave = selectedImages.take(remainingSlots);
 
       final appDirectory = await getApplicationDocumentsDirectory();
 
@@ -71,26 +129,28 @@ class _AddProductScreenState extends State<AddProductScreen> {
         await imageDirectory.create(recursive: true);
       }
 
-      final fileName =
-          'product_${DateTime.now().microsecondsSinceEpoch}.jpg';
+      final newPaths = <String>[];
 
-      final savedImage = await File(selectedImage.path).copy(
-        '${imageDirectory.path}/$fileName',
-      );
+      for (final selectedImage in imagesToSave) {
+        final fileName =
+            'product_${DateTime.now().microsecondsSinceEpoch}_${newPaths.length}.jpg';
+
+        final savedImage = await File(selectedImage.path).copy(
+          '${imageDirectory.path}/$fileName',
+        );
+
+        newPaths.add(savedImage.path);
+      }
 
       if (!mounted) return;
 
       setState(() {
-        _imagePath = savedImage.path;
+        _imagePaths.addAll(newPaths);
       });
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Gagal memilih gambar. Silakan coba lagi.'),
-        ),
-      );
+      _showMessage('Gagal memilih gambar. Silakan coba lagi.');
     } finally {
       if (mounted) {
         setState(() => _isPickingImage = false);
@@ -98,15 +158,30 @@ class _AddProductScreenState extends State<AddProductScreen> {
     }
   }
 
+  // Menghapus foto dari daftar pilihan.
+  void _removeImage(int index) {
+    setState(() {
+      _imagePaths.removeAt(index);
+    });
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  // Menyimpan produk dan seluruh fotonya.
   Future<void> _saveProduct() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_imagePath == null || _imagePath!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Silakan pilih gambar produk terlebih dahulu.'),
-        ),
-      );
+    if (_imagePaths.isEmpty) {
+      _showMessage('Silakan pilih minimal 1 foto produk.');
+      return;
+    }
+
+    if (_imagePaths.length > _maxImages) {
+      _showMessage('Maksimal 5 foto untuk setiap produk.');
       return;
     }
 
@@ -118,7 +193,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
         name: _nameController.text.trim(),
         category: _categoryController.text.trim(),
         description: _descriptionController.text.trim(),
-        image: _imagePath!,
+        image: _imagePaths.first,
+        images: List<String>.from(_imagePaths),
         price: int.parse(_priceController.text.trim()),
         createdAt: widget.product?.createdAt,
       );
@@ -145,11 +221,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Gagal menyimpan produk.'),
-        ),
-      );
+      _showMessage('Gagal menyimpan produk. Silakan coba lagi.');
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -203,6 +275,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     );
   }
 
+  // Menampilkan pratinjau seluruh foto produk.
   Widget _buildImagePicker() {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
@@ -210,71 +283,154 @@ class _AddProductScreenState extends State<AddProductScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Gambar Produk',
+            'Foto Produk',
             style: TextStyle(
               color: textWhite,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            height: 190,
-            decoration: BoxDecoration(
-              color: cardColor,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white12),
+          const SizedBox(height: 6),
+          Text(
+            'Tambahkan maksimal $_maxImages foto. '
+            'Foto pertama menjadi foto utama.',
+            style: const TextStyle(
+              color: Colors.white54,
+              fontSize: 12,
             ),
-            child: _imagePath == null
-                ? const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.image_outlined,
-                        color: Colors.white54,
-                        size: 50,
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Belum ada gambar dipilih',
-                        style: TextStyle(color: Colors.white54),
-                      ),
-                    ],
-                  )
-                : ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: _imagePath!.startsWith('assets/')
-                        ? Image.asset(
-                            _imagePath!,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) =>
-                                const Icon(Icons.broken_image),
-                          )
-                        : Image.file(
-                            File(_imagePath!),
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) =>
-                                const Icon(Icons.broken_image),
-                          ),
-                  ),
           ),
           const SizedBox(height: 12),
+
+          if (_isLoadingImages)
+            const Center(
+              child: CircularProgressIndicator(),
+            )
+          else if (_imagePaths.isEmpty)
+            Container(
+              width: double.infinity,
+              height: 150,
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white12),
+              ),
+              child: const Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.image_outlined,
+                    color: Colors.white54,
+                    size: 50,
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Belum ada foto dipilih',
+                    style: TextStyle(color: Colors.white54),
+                  ),
+                ],
+              ),
+            )
+          else
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: List.generate(
+                _imagePaths.length,
+                (index) {
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        width: 100,
+                        height: 110,
+                        decoration: BoxDecoration(
+                          color: cardColor,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: index == 0
+                                ? primaryBlue
+                                : Colors.white12,
+                            width: index == 0 ? 2 : 1,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.file(
+                            File(_imagePaths[index]),
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const Icon(
+                              Icons.broken_image,
+                              color: Colors.white54,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (index == 0)
+                        Positioned(
+                          bottom: 5,
+                          left: 5,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: primaryBlue,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'Utama',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ),
+                        ),
+                      Positioned(
+                        top: -8,
+                        right: -8,
+                        child: IconButton(
+                          onPressed: () => _removeImage(index),
+                          icon: const Icon(
+                            Icons.cancel,
+                            color: Colors.redAccent,
+                          ),
+                          iconSize: 24,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+
+          const SizedBox(height: 12),
+
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: _isPickingImage ? null : _pickImage,
+              onPressed: _isPickingImage ||
+                      _isLoadingImages ||
+                      _imagePaths.length >= _maxImages
+                  ? null
+                  : _pickImages,
               icon: _isPickingImage
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
                     )
                   : const Icon(Icons.photo_library_outlined),
               label: Text(
                 _isPickingImage
                     ? 'Memilih gambar...'
-                    : 'Pilih Gambar dari Galeri',
+                    : 'Pilih Foto dari Galeri '
+                        '(${_imagePaths.length}/$_maxImages)',
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: textWhite,
@@ -341,7 +497,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _isSaving ? null : _saveProduct,
+                  onPressed: _isSaving || _isPickingImage ||
+                          _isLoadingImages
+                      ? null
+                      : _saveProduct,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryBlue,
                     foregroundColor: Colors.white,

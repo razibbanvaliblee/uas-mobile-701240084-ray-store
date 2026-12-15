@@ -19,23 +19,14 @@ class ProductImage extends StatelessWidget {
     this.borderRadius = BorderRadius.zero,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    Widget imageWidget;
-
+  Widget _buildImage() {
     if (image.isEmpty) {
-      imageWidget = _buildPlaceholder();
-    } else if (image.startsWith('assets/')) {
-      imageWidget = Image.asset(
+      return _buildPlaceholder();
+    }
+
+    if (image.startsWith('assets/')) {
+      return Image.asset(
         image,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (_, _, _) => _buildPlaceholder(),
-      );
-    } else {
-      imageWidget = Image.file(
-        File(image),
         width: width,
         height: height,
         fit: fit,
@@ -43,9 +34,32 @@ class ProductImage extends StatelessWidget {
       );
     }
 
+    return Image.file(
+      File(image),
+      width: width,
+      height: height,
+      fit: fit,
+      errorBuilder: (_, _, _) => _buildPlaceholder(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: borderRadius,
-      child: imageWidget,
+      child: GestureDetector(
+        onTap: image.isEmpty
+            ? null
+            : () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => _FullScreenImage(image: image),
+                  ),
+                );
+              },
+        child: _buildImage(),
+      ),
     );
   }
 
@@ -59,6 +73,35 @@ class ProductImage extends StatelessWidget {
         Icons.image_not_supported_outlined,
         color: Colors.white54,
         size: 36,
+      ),
+    );
+  }
+}
+
+class _FullScreenImage extends StatelessWidget {
+  final String image;
+
+  const _FullScreenImage({required this.image});
+
+  @override
+  Widget build(BuildContext context) {
+    final imageWidget = image.startsWith('assets/')
+        ? Image.asset(image)
+        : Image.file(File(image));
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: const Text('Foto Produk'),
+      ),
+      body: Center(
+        child: InteractiveViewer(
+          minScale: 0.5,
+          maxScale: 5,
+          child: imageWidget,
+        ),
       ),
     );
   }

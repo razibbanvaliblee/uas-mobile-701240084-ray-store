@@ -5,6 +5,7 @@ class Product {
   final String category;
   final String description;
   final String image;
+  final List<String> images;
   final int price;
   final String? createdAt;
 
@@ -14,6 +15,7 @@ class Product {
     required this.category,
     required this.description,
     required this.image,
+    this.images = const [],
     required this.price,
     this.createdAt,
   });
@@ -42,5 +44,14 @@ class Product {
       'price': price,
       'created_at': createdAt,
     };
+  }
+
+  // Mengambil daftar foto atau menggunakan foto utama.
+  List<String> get allImages {
+    if (images.isNotEmpty) {
+      return images.take(5).toList();
+    }
+
+    return image.isNotEmpty ? [image] : [];
   }
 }
