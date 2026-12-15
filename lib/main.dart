@@ -7,6 +7,8 @@ import 'models/product.dart';
 import 'services/product_service.dart';
 import 'providers/cart_provider.dart';
 import 'screens/cart_screen.dart';
+import 'screens/transaction_history_screen.dart';
+
 
 
 void main() {
@@ -110,12 +112,12 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(onOpenCatalog: openCatalog),
-      const CatalogScreen(),
-      const CartScreen(),
-      const SimplePage(title: 'Riwayat Transaksi'),
-      const SimplePage(title: 'Profil Saya'),
-    ];
+  HomeScreen(onOpenCatalog: openCatalog),
+  const CatalogScreen(),
+  const CartScreen(),
+  const TransactionHistoryScreen(),
+  const SimplePage(title: 'Profil Saya'),
+];
 
     return Scaffold(
       body: IndexedStack(

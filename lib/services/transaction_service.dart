@@ -5,6 +5,7 @@ import 'database_helper.dart';
 class TransactionService {
   final DatabaseHelper _database = DatabaseHelper.instance;
 
+  // Membuat transaksi baru.
   Future<int> createTransaction({
     required int userId,
     required List<CartItem> items,
@@ -21,7 +22,6 @@ class TransactionService {
     );
 
     return await db.transaction((txn) async {
-      // Simpan transaksi utama.
       final transactionId = await txn.insert(
         'transactions',
         {
@@ -32,7 +32,6 @@ class TransactionService {
         },
       );
 
-      // Simpan setiap produk sebagai detail transaksi.
       for (final item in items) {
         final subtotal = item.product.price * item.quantity;
 
@@ -51,5 +50,32 @@ class TransactionService {
 
       return transactionId;
     });
+  }
+
+  // Mengambil riwayat transaksi berdasarkan ID pengguna.
+  Future<List<Map<String, dynamic>>> getUserTransactions(
+    int userId,
+  ) async {
+    final db = await _database.database;
+
+    return await db.query(
+      'transactions',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+      orderBy: 'created_at DESC',
+    );
+  }
+
+  // Mengambil detail produk dari suatu transaksi.
+  Future<List<Map<String, dynamic>>> getTransactionDetails(
+    int transactionId,
+  ) async {
+    final db = await _database.database;
+
+    return await db.query(
+      'transaction_items',
+      where: 'transaction_id = ?',
+      whereArgs: [transactionId],
+    );
   }
 }
