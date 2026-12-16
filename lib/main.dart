@@ -1019,6 +1019,7 @@ class ProductDetailScreen extends StatelessWidget {
   }
 }
 
+
 class SimplePage extends StatelessWidget {
   final String title;
 
@@ -1036,64 +1037,265 @@ class SimplePage extends StatelessWidget {
       return Scaffold(
         backgroundColor: bgColor,
         appBar: AppBar(
+          backgroundColor: bgColor,
+          elevation: 0,
           title: const Text(
             'Profil Saya',
-            style: TextStyle(color: textWhite),
+            style: TextStyle(
+              color: textWhite,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          backgroundColor: bgColor,
+          centerTitle: false,
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(24),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.account_circle,
-                size: 90,
-                color: primaryBlue,
-              ),
-              const SizedBox(height: 20),
+              // KARTU PROFIL
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: primaryBlue.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: primaryBlue,
+                          width: 2,
+                        ),
+                      ),
+                      child: const CircleAvatar(
+                        radius: 43,
+                        backgroundColor: Color(0xFF263B5C),
+                        child: Icon(
+                          Icons.person,
+                          size: 48,
+                          color: primaryBlue,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
 
-              Text(
-                user?.name ?? 'Pengguna',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: textWhite,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+                    Text(
+                      user?.name ?? 'Pengguna',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: textWhite,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+
+                    Text(
+                      user?.email ?? '-',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: mutedText,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: primaryBlue.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(
+                          color: primaryBlue.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.verified_user,
+                            color: primaryBlue,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 7),
+                          Text(
+                            (user?.role ?? 'USER').toUpperCase(),
+                            style: const TextStyle(
+                              color: primaryBlue,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 28),
 
-              Text(
-                user?.email ?? '-',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: mutedText),
+              // INFORMASI AKUN
+              const Text(
+                'Informasi Akun',
+                style: TextStyle(
+                  color: textWhite,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Column(
+                  children: [
+                    _profileInfoRow(
+                      Icons.person_outline,
+                      'Nama Pengguna',
+                      user?.name ?? '-',
+                    ),
+                    const Divider(color: Color(0xFF293A55), height: 28),
+                    _profileInfoRow(
+                      Icons.email_outlined,
+                      'Email',
+                      user?.email ?? '-',
+                    ),
+                    const Divider(color: Color(0xFF293A55), height: 28),
+                    _profileInfoRow(
+                      Icons.admin_panel_settings_outlined,
+                      'Jenis Akun',
+                      (user?.role ?? '-').toUpperCase(),
+                    ),
+                  ],
+                ),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 28),
 
-              Text(
-                'Role: ${user?.role ?? '-'}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: primaryBlue),
+              // TENTANG APLIKASI
+              const Text(
+                'Tentang Aplikasi',
+                style: TextStyle(
+                  color: textWhite,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: primaryBlue.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.videogame_asset,
+                        color: primaryBlue,
+                        size: 27,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'RAY STORE',
+                            style: TextStyle(
+                              color: textWhite,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                          SizedBox(height: 5),
+                          Text(
+                            'Game Top Up & Account Store',
+                            style: TextStyle(
+                              color: mutedText,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Text(
+                      'v1.0.0',
+                      style: TextStyle(
+                        color: mutedText,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
               ),
 
-              const SizedBox(height: 40),
+              const SizedBox(height: 30),
 
-              ElevatedButton.icon(
-                onPressed: () {
-                context.read<AuthProvider>().logout();
-              },
-                icon: const Icon(Icons.logout),
-                label: const Text('LOGOUT'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.redAccent,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+              // TOMBOL LOGOUT
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    context.read<AuthProvider>().logout();
+                  },
+                  icon: const Icon(Icons.logout),
+                  label: const Text(
+                    'KELUAR DARI AKUN',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.redAccent.withValues(alpha: 0.15),
+                    foregroundColor: Colors.redAccent,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                      side: BorderSide(
+                        color: Colors.redAccent.withValues(alpha: 0.4),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              const Center(
+                child: Text(
+                  'RAY STORE © 2026',
+                  style: TextStyle(
+                    color: mutedText,
+                    fontSize: 11,
                   ),
                 ),
               ),
@@ -1114,4 +1316,53 @@ class SimplePage extends StatelessWidget {
       ),
     );
   }
+}
+
+// WIDGET INFORMASI PROFIL
+Widget _profileInfoRow(
+  IconData icon,
+  String label,
+  String value,
+) {
+  return Row(
+    children: [
+      Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          color: primaryBlue.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(
+          icon,
+          color: primaryBlue,
+          size: 21,
+        ),
+      ),
+      const SizedBox(width: 13),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                color: mutedText,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              value,
+              style: const TextStyle(
+                color: textWhite,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
 }
