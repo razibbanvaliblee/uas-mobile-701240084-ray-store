@@ -148,3 +148,12 @@ Aplikasi menggunakan SQLite sebagai database lokal. Data produk dan transaksi te
 **RAY STORE — Game Top Up & Account Store**
 
 Dikembangkan sebagai proyek Ujian Akhir Semester (UAS) mata kuliah Mobile Programming.
+
+## Sumber Aset dan Referensi
+
+- **Logo aplikasi:** dibuat menggunakan desain pribadi dengan bantuan AI.
+- **Ikon aplikasi:** dibuat berdasarkan identitas visual RAY STORE.
+- **Splash screen:** dibuat menggunakan desain pribadi dengan bantuan AI.
+- **Gambar produk:** diperoleh dari seller yang menawarkan akun game untuk dijual dan digunakan sebagai ilustrasi produk dalam katalog aplikasi.
+
+Aset visual tersebut digunakan untuk kebutuhan pengembangan dan demonstrasi proyek UAS RAY STORE.
