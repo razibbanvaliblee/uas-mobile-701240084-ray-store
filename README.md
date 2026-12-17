@@ -1,4 +1,4 @@
-# RAY STORE — Game Top Up & Account Store
+﻿# RAY STORE — Game Top Up & Account Store
 
 Aplikasi mobile berbasis Flutter untuk layanan penjualan top up game dan jual beli akun game. RAY STORE dibuat sebagai proyek Ujian Akhir Semester (UAS) mata kuliah Mobile Programming.
 
@@ -137,7 +137,7 @@ Aplikasi menggunakan SQLite sebagai database lokal. Data produk dan transaksi te
 
 ## Video Demonstrasi
 
-(menyusul)
+[Tonton Video Demonstrasi RAY STORE](https://drive.google.com/file/d/18P7x9WRCWRm--pn4XJu8X34JXJdB59Q6/view?usp=drive_link)
 
 ## Repository
 
@@ -157,3 +157,4 @@ Dikembangkan sebagai proyek Ujian Akhir Semester (UAS) mata kuliah Mobile Progra
 - **Gambar produk:** diperoleh dari seller yang menawarkan akun game untuk dijual dan digunakan sebagai ilustrasi produk dalam katalog aplikasi.
 
 Aset visual tersebut digunakan untuk kebutuhan pengembangan dan demonstrasi proyek UAS RAY STORE.
+
