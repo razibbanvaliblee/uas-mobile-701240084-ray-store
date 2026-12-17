@@ -135,6 +135,11 @@ Aplikasi menggunakan SQLite sebagai database lokal. Data produk dan transaksi te
 - **Nama file:** `app-release.apk`
 - **Unduh APK:** [https://drive.google.com/file/d/15pBWIiIwiLE-xH1EAO42uJx9YQ7u7b_a/view?usp=drive_link](https://drive.google.com/file/d/15pBWIiIwiLE-xH1EAO42uJx9YQ7u7b_a/view?usp=drive_link)
 
+## GitHub Release
+
+- **Versi:** v1.0.0
+- **Unduh APK melalui GitHub:** [RAY STORE v1.0.0](https://github.com/razibbanvaliblee/uas-mobile-701240084-ray-store/releases/latest)
+
 ## Video Demonstrasi
 
 [Tonton Video Demonstrasi RAY STORE](https://drive.google.com/file/d/18P7x9WRCWRm--pn4XJu8X34JXJdB59Q6/view?usp=drive_link)
@@ -157,4 +162,5 @@ Dikembangkan sebagai proyek Ujian Akhir Semester (UAS) mata kuliah Mobile Progra
 - **Gambar produk:** diperoleh dari seller yang menawarkan akun game untuk dijual dan digunakan sebagai ilustrasi produk dalam katalog aplikasi.
 
 Aset visual tersebut digunakan untuk kebutuhan pengembangan dan demonstrasi proyek UAS RAY STORE.
+
 
